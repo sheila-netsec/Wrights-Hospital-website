@@ -1,6 +1,8 @@
 import uuid
+from decimal import Decimal
 
 from django.conf import settings
+from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils import timezone
 
@@ -78,3 +80,35 @@ class Appointment(models.Model):
 
     class Meta:
         ordering = ("time",)
+
+
+class CareItem(models.Model):
+    patient = models.ForeignKey(PatientAccount, on_delete=models.PROTECT, verbose_name="Patient")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        abstract = True
+        ordering = ("-created_at",)
+
+
+class VisitNote(CareItem):
+    note = models.TextField()
+    shared = models.BooleanField("Share with patient", default=False)
+
+
+class LabTest(CareItem):
+    test = models.CharField(max_length=100)
+    result = models.TextField(blank=True)
+    released = models.BooleanField(default=False)
+
+
+class Prescription(CareItem):
+    details = models.TextField("Medicine and instructions")
+    dispensed = models.BooleanField(default=False)
+
+
+class Invoice(CareItem):
+    item = models.CharField(max_length=100)
+    amount = models.DecimalField("Amount (KES)", max_digits=10, decimal_places=2,
+                                 validators=[MinValueValidator(Decimal("0.01"))])
+    paid = models.BooleanField(default=False)

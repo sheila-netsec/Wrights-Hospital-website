@@ -4,6 +4,10 @@
 {% block content %}
   <h1>Welcome, {{ user.first_name }}.</h1>
   <p>Your private Wrights Hospital account.</p>
+  {% for n in notes %}<section class="card" style="margin-bottom:14px"><h2>Visit note</h2><p>{{ n.note|linebreaksbr }}</p></section>{% endfor %}
+  {% for t in tests %}<section class="card" style="margin-bottom:14px"><h2>Result: {{ t.test }}</h2><p>{{ t.result }}</p></section>{% endfor %}
+  {% for p in prescriptions %}<section class="card" style="margin-bottom:14px"><h2>Prescription</h2><p>{{ p.details }} · {% if p.dispensed %}Dispensed{% else %}Waiting at pharmacy{% endif %}</p></section>{% endfor %}
+  {% for i in invoices %}<section class="card" style="margin-bottom:14px"><h2>Bill: {{ i.item }}</h2><p>KES {{ i.amount }} · {% if i.paid %}Paid{% else %}Unpaid{% endif %}</p></section>{% endfor %}
   <section class="card" style="margin-bottom:14px">
     <h2>Appointments</h2>
     <p>Request a visit and check whether it is confirmed.</p>

@@ -1,0 +1,27 @@
+{% extends "core/portal_base.html" %}
+{% block title %}{{ role }} · Wrights Hospital{% endblock %}
+{% block role_chip %}{{ role }} · Staff{% endblock %}
+{% block content %}
+  <h1>{{ role }} workspace</h1>
+  {% for message in messages %}<div class="notice">{{ message }}</div>{% endfor %}
+  <div class="grid">
+    {% for heading, name, form in forms %}
+      <section class="card"><h2>{{ heading }}</h2>
+        <form method="post">{% csrf_token %}{{ form.as_p }}<button class="button" name="create" value="{{ name }}">Save</button></form>
+      </section>
+    {% endfor %}
+  </div>
+  {% for r in rows %}
+    <section class="card" style="margin-top:14px">
+      <h2>{{ r.patient }}</h2>
+      <p>{{ r.text }}{% if r.status %} · {{ r.status }}{% endif %}</p>
+      {% if r.button %}
+        <form method="post">{% csrf_token %}<input type="hidden" name="item" value="{{ r.pk }}">
+          {% if r.result_box %}<p><input name="result" placeholder="Result" required></p>{% endif %}
+          <button class="button">{{ r.button }}</button>
+        </form>
+      {% endif %}
+    </section>
+  {% empty %}<p>Nothing here yet.</p>{% endfor %}
+  <p><a href="{% url 'staff_home' %}">Back to staff workspace</a></p>
+{% endblock %}

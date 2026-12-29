@@ -160,26 +160,6 @@ def reception_workspace(request):
     return _staff_role_page(request, "reception")
 
 
-@staff_role_required("doctor")
-def doctor_workspace(request):
-    return _staff_role_page(request, "doctor")
-
-
-@staff_role_required("lab")
-def lab_workspace(request):
-    return _staff_role_page(request, "lab")
-
-
-@staff_role_required("pharmacy")
-def pharmacy_workspace(request):
-    return _staff_role_page(request, "pharmacy")
-
-
-@staff_role_required("finance")
-def finance_workspace(request):
-    return _staff_role_page(request, "finance")
-
-
 @staff_role_required("admin")
 def create_staff_account(request):
     form = CreateStaffAccountForm(request.POST or None)
@@ -239,7 +219,13 @@ def patient_home(request):
     return render(
         request,
         "core/patient_home.html",
-        {"patient_account": patient_account},
+        {
+            "patient_account": patient_account,
+            "notes": patient_account.visitnote_set.filter(shared=True),
+            "tests": patient_account.labtest_set.filter(released=True),
+            "prescriptions": patient_account.prescription_set.all(),
+            "invoices": patient_account.invoice_set.all(),
+        },
     )
 
 

@@ -1,24 +1,26 @@
 from django.urls import include, path
 from django.views.generic import TemplateView
 
+from core.care import (
+    doctor_workspace,
+    finance_workspace,
+    lab_workspace,
+    pharmacy_workspace,
+)
 from core.views import (
     admin_workspace,
     admin_audit_log,
     account_email_disabled,
     create_patient_account,
     create_staff_account,
-    doctor_workspace,
-    finance_workspace,
     guarded_mfa_deactivate,
     health,
-    lab_workspace,
     patient_account_created,
     patient_appointments,
     patient_home,
     patient_record,
     patient_sign_in,
     patient_sign_out,
-    pharmacy_workspace,
     public_signup_disabled,
     reception_appointments,
     reception_workspace,

@@ -128,6 +128,32 @@ class PortalSecurityTests(TestCase):
         appointment.refresh_from_db()
         self.assertEqual(appointment.status, "confirmed")
 
+    def test_patient_pages_use_patient_sign_out(self):
+        account = self.create_patient("signout-patient", self.create_staff("reception"))
+        self.client.force_login(account.user)
+        for name in ("patient_home", "patient_appointments"):
+            response = self.client.get(reverse(name))
+            self.assertContains(response, f'action="{reverse("patient_sign_out")}"')
+
+    def test_care_flow_from_doctor_to_patient(self):
+        account = self.create_patient("care-patient", self.create_staff("reception"))
+        def act(role, data):
+            self.sign_in_staff_session(self.create_staff(role, username=f"care-{role}-{len(data)}{list(data)[-1]}"))
+            return self.client.post(reverse(f"{role}_workspace"), data)
+        act("doctor", {"create": "LabTest", "labtest-patient": account.pk, "labtest-test": "Malaria test"})
+        test = account.labtest_set.get()
+        act("lab", {"item": test.pk, "result": "Negative"})
+        self.client.force_login(account.user)
+        self.assertNotContains(self.client.get(reverse("patient_home")), "Negative")
+        act("doctor", {"item": test.pk})
+        act("doctor", {"create": "Prescription", "prescription-patient": account.pk, "prescription-details": "Rest"})
+        act("pharmacy", {"item": account.prescription_set.get().pk})
+        act("finance", {"create": "Invoice", "invoice-patient": account.pk, "invoice-item": "Consultation", "invoice-amount": "500"})
+        self.client.force_login(account.user)
+        page = self.client.get(reverse("patient_home"))
+        for text in ("Negative", "Dispensed", "Consultation"):
+            self.assertContains(page, text)
+
     def sign_in_staff_session(self, user):
         self.client.force_login(user)
         session = self.client.session
