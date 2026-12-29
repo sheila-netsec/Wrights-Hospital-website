@@ -24,7 +24,7 @@ TOTP_SECRET = "JBSWY3DPEHPK3PXP"
 
 
 class PublicSiteTests(TestCase):
-    def test_homepage_keeps_portals_unavailable_until_test_deployment(self):
+    def test_homepage_links_to_both_portal_sign_ins(self):
         response = self.client.get(reverse("home"))
 
         self.assertEqual(response.status_code, 200)
@@ -32,6 +32,8 @@ class PublicSiteTests(TestCase):
         self.assertContains(response, "Test system")
         self.assertContains(response, "Patient portal")
         self.assertContains(response, "Staff HIS workspace")
+        self.assertContains(response, reverse("patient_sign_in"))
+        self.assertContains(response, reverse("staff_sign_in"))
         self.assertNotContains(response, "hms-demo.html")
 
     def test_health_endpoint_returns_only_service_status(self):
