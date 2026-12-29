@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7f3">
+    <title>{% block title %}Wrights Hospital portal{% endblock %}</title>
+    <style>
+      :root { color-scheme:light; --ink:#193b36; --muted:#647772; --green:#237b66; --mint:#e6f0e9; --paper:#f6f7f3; --line:#e1e8e2; font-family:"Segoe UI",Arial,sans-serif; color:var(--ink); background:var(--paper); }
+      * { box-sizing:border-box; }
+      body { min-width:320px; margin:0; }
+      a { color:var(--green); text-underline-offset:3px; }
+      :focus-visible { outline:3px solid #c99a56; outline-offset:3px; }
+      .bar { min-height:72px; display:flex; justify-content:space-between; align-items:center; gap:16px; padding:12px max(24px,calc((100vw - 1120px)/2)); border-bottom:1px solid var(--line); background:white; }
+      .brand { color:var(--ink); font-size:15px; font-weight:800; text-decoration:none; }
+      .brand span { display:block; margin-top:4px; color:var(--muted); font-size:9px; font-weight:600; letter-spacing:1.1px; text-transform:uppercase; }
+      .bar-right { display:flex; align-items:center; gap:13px; }
+      .role-chip { padding:6px 9px; border-radius:50px; color:#185b4c; background:var(--mint); font-size:10px; font-weight:700; }
+      .signout { padding:8px 11px; border:1px solid var(--line); border-radius:5px; color:var(--ink); background:white; font:600 10px inherit; cursor:pointer; }
+      .wrap { width:min(1120px,calc(100% - 40px)); margin:0 auto; padding:36px 0 60px; }
+      h1 { margin:0 0 8px; font-size:clamp(25px,4vw,36px); letter-spacing:-1px; }
+      h2 { margin:0 0 8px; font-size:17px; }
+      p { color:var(--muted); font-size:12px; line-height:1.75; }
+      .card { padding:22px; border:1px solid var(--line); border-radius:8px; background:white; }
+      .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:13px; margin-top:21px; }
+      .button { min-height:40px; display:inline-flex; justify-content:center; align-items:center; padding:0 14px; border:0; border-radius:5px; color:white; background:var(--green); font-size:11px; font-weight:700; text-decoration:none; cursor:pointer; }
+      .notice { margin:18px 0; padding:12px 14px; border-left:3px solid #c99a56; color:#614b2b; background:#fbf5e9; font-size:11px; line-height:1.7; }
+      .environment-label { margin-bottom:15px; padding:8px 10px; border-radius:4px; color:#614b2b; background:#fbf5e9; font-size:10px; font-weight:700; text-align:center; }
+      .messages { margin:0 0 16px; padding:0; list-style:none; }
+      .messages li { padding:10px 12px; border-radius:5px; color:#31544e; background:var(--mint); font-size:11px; }
+      .messages li.error { color:#8d2929; background:#fff0ee; }
+      form p { margin:0 0 14px; }
+      label { display:block; margin-bottom:6px; font-size:11px; font-weight:700; }
+      input, select { width:100%; min-height:39px; padding:8px 10px; border:1px solid #cfdad2; border-radius:5px; color:var(--ink); font:inherit; }
+      input[type=checkbox] { width:17px; height:17px; margin-right:7px; }
+      .helptext { display:block; margin-top:4px; color:var(--muted); font-size:10px; }
+      ul.errorlist { color:#a33030; font-size:10px; }
+      .meta { display:grid; grid-template-columns:150px 1fr; gap:7px 14px; font-size:11px; }
+      .meta dt { color:var(--muted); }
+      .meta dd { margin:0; font-weight:650; overflow-wrap:anywhere; }
+      @media(max-width:600px) { .bar { padding:12px 17px; } .wrap { width:calc(100% - 34px); padding-top:25px; } .role-chip { display:none; } .meta { grid-template-columns:1fr; gap:3px; } .meta dd { margin-bottom:8px; } }
+    </style>
+  </head>
+  <body>
+    <header class="bar">
+      <a class="brand" href="{% url 'home' %}">Wrights Hospital<span>Care, close to home</span></a>
+      <div class="bar-right">
+        <span class="role-chip">{% block role_chip %}Secure portal{% endblock %}</span>
+        {% if user.is_authenticated %}
+          <form method="post" action="{% if is_patient_portal %}{% url 'patient_sign_out' %}{% else %}{% url 'staff_sign_out' %}{% endif %}">
+            {% csrf_token %}
+            <button class="signout" type="submit">Sign out</button>
+          </form>
+        {% endif %}
+      </div>
+    </header>
+    <main class="wrap">
+      {% if site_environment_label %}<div class="environment-label">{{ site_environment_label }}</div>{% endif %}
+      {% if messages %}
+        <ul class="messages">
+          {% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>

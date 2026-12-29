@@ -1,0 +1,15 @@
+{% extends "core/portal_base.html" %}
+{% block title %}Your account · Wrights Hospital{% endblock %}
+{% block role_chip %}Patient portal{% endblock %}
+{% block content %}
+  <h1>Your account details</h1>
+  <p>Only your own account is available in this portal.</p>
+  <section class="card">
+    <dl class="meta">
+      <dt>Name</dt><dd>{{ user.first_name }} {{ user.last_name }}</dd>
+      <dt>Username</dt><dd>{{ user.get_username }}</dd>
+      <dt>Portal reference</dt><dd>{{ patient_account.public_id }}</dd>
+    </dl>
+  </section>
+  <p style="margin-top:20px"><a href="{% url 'patient_home' %}">Back to patient portal</a></p>
+{% endblock %}

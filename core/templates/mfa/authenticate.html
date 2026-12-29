@@ -1,0 +1,12 @@
+{% extends "allauth/layouts/entrance.html" %}
+{% block head_title %}Authenticator check · Wrights Hospital{% endblock %}
+{% block content %}
+  <span class="portal-role">Staff workspace</span>
+  <h1>Authenticator check</h1>
+  <p>Enter the current code from your authenticator app to finish signing in.</p>
+  <form method="post" action="{% url 'mfa_authenticate' %}">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="button" type="submit">Verify and continue</button>
+  </form>
+{% endblock %}

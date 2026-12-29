@@ -1,0 +1,31 @@
+{% extends "core/portal_base.html" %}
+{% block title %}{{ role_label }} workspace · Wrights Hospital{% endblock %}
+{% block role_chip %}{{ role_label }} · Staff{% endblock %}
+{% block content %}
+  <h1>{{ role_label }} workspace</h1>
+  <p>This protected workspace is available to the {{ role_label|lower }} role.</p>
+  {% if role == "admin" %}
+    <div class="grid">
+      <section class="card">
+        <h2>Staff accounts</h2>
+        <p>Create a staff account and assign one role. A password setup link is sent to the staff member.</p>
+        <a class="button" href="{% url 'create_staff_account' %}">Create staff account</a>
+      </section>
+      <section class="card">
+        <h2>Security</h2>
+        <p>Staff access requires an authenticator app. Accounts cannot self-register.</p>
+        <a href="{% url 'mfa_index' %}">Authenticator settings</a>
+        <p style="margin-top:12px"><a href="{% url 'admin_audit_log' %}">Review security audit log</a></p>
+      </section>
+    </div>
+  {% elif role == "reception" %}
+    <section class="card" style="margin-top:20px">
+      <h2>Patient portal accounts</h2>
+      <p>Create an account only after checking the patient's identity. Do not collect copies or numbers of identity documents in this form.</p>
+      <a class="button" href="{% url 'create_patient_account' %}">Create patient account</a>
+    </section>
+  {% else %}
+    <div class="notice">Patient records and clinical workflows are not enabled in Phase 1. This test system uses synthetic data only.</div>
+  {% endif %}
+  <p style="margin-top:22px"><a href="{% url 'staff_home' %}">Back to staff workspace</a></p>
+{% endblock %}

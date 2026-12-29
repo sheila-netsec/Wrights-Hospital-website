@@ -1,0 +1,22 @@
+{% extends "core/portal_base.html" %}
+{% block title %}Patient portal · Wrights Hospital{% endblock %}
+{% block role_chip %}Patient portal{% endblock %}
+{% block content %}
+  <h1>Welcome, {{ user.first_name }}.</h1>
+  <p>Your private Wrights Hospital account.</p>
+  <div class="notice">This Phase 1 test portal contains account access only. Records, appointments, and clinical information will be added in later approved phases. Use synthetic data only.</div>
+  <section class="card">
+    <h2>Your account</h2>
+    <dl class="meta">
+      <dt>Name</dt><dd>{{ user.first_name }} {{ user.last_name }}</dd>
+      <dt>Username</dt><dd>{{ user.get_username }}</dd>
+      <dt>Portal reference</dt><dd>{{ patient_account.public_id }}</dd>
+    </dl>
+    <p style="margin:18px 0 0"><a href="{% url 'patient_record' patient_account.public_id %}">View your account details</a></p>
+  </section>
+  <section class="card" style="margin-top:14px">
+    <h2>Account security</h2>
+    <p>Authenticator-app MFA is optional for patients.</p>
+    <a href="{% url 'mfa_index' %}">Manage sign-in security</a>
+  </section>
+{% endblock %}

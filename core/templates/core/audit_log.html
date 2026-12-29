@@ -1,0 +1,38 @@
+{% extends "core/portal_base.html" %}
+{% block title %}Security audit · Wrights Hospital{% endblock %}
+{% block role_chip %}Admin · Staff{% endblock %}
+{% block content %}
+  <h1>Security audit log</h1>
+  <p>Recent account, sign-in, and access-control events. Credentials and clinical content are not recorded here.</p>
+  <section class="card">
+    {% if events %}
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:11px;text-align:left">
+          <thead>
+            <tr>
+              <th style="padding:10px;border-bottom:1px solid var(--line)">When</th>
+              <th style="padding:10px;border-bottom:1px solid var(--line)">Actor</th>
+              <th style="padding:10px;border-bottom:1px solid var(--line)">Event</th>
+              <th style="padding:10px;border-bottom:1px solid var(--line)">Target</th>
+              <th style="padding:10px;border-bottom:1px solid var(--line)">Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for event in events %}
+              <tr>
+                <td style="padding:10px;border-bottom:1px solid var(--line);white-space:nowrap">{{ event.occurred_at|date:"Y-m-d H:i:s" }}</td>
+                <td style="padding:10px;border-bottom:1px solid var(--line)">{{ event.actor_username|default:"System or anonymous" }}</td>
+                <td style="padding:10px;border-bottom:1px solid var(--line)">{{ event.event }}</td>
+                <td style="padding:10px;border-bottom:1px solid var(--line)">{{ event.target_type }} {{ event.target_id }}</td>
+                <td style="padding:10px;border-bottom:1px solid var(--line)">{% if event.succeeded %}Succeeded{% else %}Denied{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p>No audit events recorded yet.</p>
+    {% endif %}
+  </section>
+  <p style="margin-top:20px"><a href="{% url 'admin_workspace' %}">Back to admin workspace</a></p>
+{% endblock %}

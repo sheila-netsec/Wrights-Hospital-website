@@ -1,0 +1,20 @@
+{% extends "core/portal_base.html" %}
+{% block title %}Create {{ kind }} account · Wrights Hospital{% endblock %}
+{% block role_chip %}Staff workspace{% endblock %}
+{% block content %}
+  <h1>Create {{ kind }} account</h1>
+  {% if kind == "patient" %}
+    <p>Reception staff must verify identity before creating a patient portal account.</p>
+    <div class="notice">Collect only the minimum account details. Do not enter medical information or identity-document numbers here.</div>
+  {% else %}
+    <p>Create a hospital staff account and assign exactly one role.</p>
+  {% endif %}
+  <section class="card">
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button class="button" type="submit">Create account and send setup link</button>
+    </form>
+  </section>
+  <p style="margin-top:20px"><a href="{% url 'staff_home' %}">Back to staff workspace</a></p>
+{% endblock %}

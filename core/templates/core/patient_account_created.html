@@ -1,0 +1,15 @@
+{% extends "core/portal_base.html" %}
+{% block title %}Patient account created · Wrights Hospital{% endblock %}
+{% block role_chip %}Reception workspace{% endblock %}
+{% block content %}
+  <h1>Patient account created</h1>
+  <p>A password setup link was sent to the account email address.</p>
+  <section class="card">
+    <dl class="meta">
+      <dt>Patient name</dt><dd>{{ patient_account.user.first_name }} {{ patient_account.user.last_name }}</dd>
+      <dt>Portal reference</dt><dd>{{ patient_account.public_id }}</dd>
+      <dt>Identity checked</dt><dd>{{ patient_account.get_identity_check_method_display }}</dd>
+    </dl>
+  </section>
+  <p style="margin-top:20px"><a href="{% url 'reception_workspace' %}">Back to reception workspace</a></p>
+{% endblock %}

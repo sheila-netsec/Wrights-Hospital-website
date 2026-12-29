@@ -1,0 +1,19 @@
+{% extends "core/portal_base.html" %}
+{% block title %}Staff workspace · Wrights Hospital{% endblock %}
+{% block role_chip %}{{ role_label }} · Staff{% endblock %}
+{% block content %}
+  <h1>Staff workspace</h1>
+  <p>Signed in as {{ role_label }}. Staff access is protected by authenticator-app MFA.</p>
+  <div class="grid">
+    <section class="card">
+      <h2>Your role workspace</h2>
+      <p>Open the area assigned to your hospital account.</p>
+      <a class="button" href="{% url role|add:'_workspace' %}">Open {{ role_label }} workspace</a>
+    </section>
+    <section class="card">
+      <h2>Account security</h2>
+      <p>Manage your authenticator app and recovery codes.</p>
+      <a href="{% url 'mfa_index' %}">Authenticator settings</a>
+    </section>
+  </div>
+{% endblock %}
