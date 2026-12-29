@@ -34,8 +34,12 @@ def workspace(request, role, creates, rows):
             messages.success(request, "Saved.")
             return redirect(request.path)
         forms_shown.append((heading, model.__name__, form))
+    query = request.GET.get("q", "").strip()
+    if query:
+        rows = [r for r in rows if query.lower() in r["patient"].lower()]
+    rows.sort(key=lambda r: r["date"], reverse=True)
     record_security_event("access.care_workspace", actor=request.user, target_type=role)
-    return render(request, "core/care.html", {"role": role, "forms": forms_shown, "rows": rows})
+    return render(request, "core/care.html", {"role": role, "forms": forms_shown, "rows": rows, "query": query})
 
 
 def update(request, model, filters, changes):
@@ -49,7 +53,7 @@ def update(request, model, filters, changes):
 
 
 def row(item, text, **extra):
-    return {"pk": item.pk, "patient": item.patient.user.get_full_name(), "text": text, **extra}
+    return {"pk": item.pk, "patient": item.patient.user.get_full_name(), "date": item.created_at, "kind": item._meta.verbose_name.capitalize(), "text": text, **extra}
 
 
 @staff_role_required("doctor")
@@ -58,8 +62,8 @@ def doctor_workspace(request):
         return update(request, LabTest, {"released": False, "result__gt": ""}, {"released": True})
     rows = [row(t, f"{t.test}: {t.result or 'waiting for the lab'}",
                 button="Release to patient" if t.result and not t.released else "")
-            for t in LabTest.objects.select_related("patient__user")[:50]]
-    rows += [row(n, n.note) for n in VisitNote.objects.select_related("patient__user")[:50]]
+            for t in LabTest.objects.select_related("patient__user")]
+    rows += [row(n, n.note) for n in VisitNote.objects.select_related("patient__user")]
     return workspace(request, "Doctor", [
         ("Write a visit note", VisitNote, ["note", "shared"]),
         ("Order a lab test", LabTest, ["test"]),
@@ -76,7 +80,7 @@ def lab_workspace(request):
         return update(request, LabTest, {"released": False}, {"result": result})
     rows = [row(t, f"{t.test}: {t.result or 'no result yet'}",
                 button="" if t.released else "Save result", result_box=not t.released)
-            for t in LabTest.objects.select_related("patient__user")[:50]]
+            for t in LabTest.objects.select_related("patient__user")]
     return workspace(request, "Laboratory", [], rows)
 
 
@@ -86,7 +90,7 @@ def pharmacy_workspace(request):
         return update(request, Prescription, {"dispensed": False}, {"dispensed": True})
     rows = [row(p, p.details, button="" if p.dispensed else "Mark dispensed",
                 status="Dispensed" if p.dispensed else "Waiting")
-            for p in Prescription.objects.select_related("patient__user")[:50]]
+            for p in Prescription.objects.select_related("patient__user")]
     return workspace(request, "Pharmacy", [], rows)
 
 
@@ -96,5 +100,5 @@ def finance_workspace(request):
         return update(request, Invoice, {"paid": False}, {"paid": True})
     rows = [row(i, f"{i.item}: KES {i.amount}", button="" if i.paid else "Mark paid",
                 status="Paid" if i.paid else "Unpaid")
-            for i in Invoice.objects.select_related("patient__user")[:50]]
+            for i in Invoice.objects.select_related("patient__user")]
     return workspace(request, "Finance", [("New invoice", Invoice, ["item", "amount"])], rows)

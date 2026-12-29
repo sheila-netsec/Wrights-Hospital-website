@@ -11,9 +11,15 @@
       </section>
     {% endfor %}
   </div>
+  <h2 style="margin-top:28px">Records</h2>
+  <form method="get">
+    <p><input type="search" name="q" value="{{ query }}" placeholder="Search by patient name"></p>
+    <button class="button">Search</button>
+  </form>
   {% for r in rows %}
     <section class="card" style="margin-top:14px">
       <h2>{{ r.patient }}</h2>
+      <p><strong>{{ r.kind }}</strong> · {{ r.date|date:"j M Y, H:i" }}</p>
       <p>{{ r.text }}{% if r.status %} · {{ r.status }}{% endif %}</p>
       {% if r.button %}
         <form method="post">{% csrf_token %}<input type="hidden" name="item" value="{{ r.pk }}">
@@ -22,6 +28,6 @@
         </form>
       {% endif %}
     </section>
-  {% empty %}<p>Nothing here yet.</p>{% endfor %}
+  {% empty %}<p>{% if query %}No records match that name.{% else %}Nothing here yet.{% endif %}</p>{% endfor %}
   <p><a href="{% url 'staff_home' %}">Back to staff workspace</a></p>
 {% endblock %}

@@ -153,6 +153,10 @@ class PortalSecurityTests(TestCase):
         page = self.client.get(reverse("patient_home"))
         for text in ("Negative", "Dispensed", "Consultation"):
             self.assertContains(page, text)
+        self.sign_in_staff_session(self.create_staff("finance", username="search-finance"))
+        url = reverse("finance_workspace")
+        self.assertContains(self.client.get(url), "KES 500")
+        self.assertContains(self.client.get(url, {"q": "nobody"}), "No records match that name.")
 
     def sign_in_staff_session(self, user):
         self.client.force_login(user)
