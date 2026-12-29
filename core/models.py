@@ -52,3 +52,29 @@ class SecurityAuditEvent(models.Model):
 
     def __str__(self):
         return f"{self.event} at {self.occurred_at:%Y-%m-%d %H:%M:%S}"
+
+
+class Appointment(models.Model):
+    class Service(models.TextChoices):
+        GENERAL = "general", "General consultation"
+        MATERNITY = "maternity", "Maternity"
+        CHILD = "child", "Child health"
+        OTHER = "other", "Other"
+
+    class Status(models.TextChoices):
+        REQUESTED = "requested", "Waiting for confirmation"
+        CONFIRMED = "confirmed", "Confirmed"
+        DECLINED = "declined", "Declined"
+
+    patient = models.ForeignKey(
+        PatientAccount, on_delete=models.PROTECT, related_name="appointments"
+    )
+    service = models.CharField(max_length=20, choices=Service.choices)
+    time = models.DateTimeField()
+    status = models.CharField(
+        max_length=12, choices=Status.choices, default=Status.REQUESTED
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("time",)

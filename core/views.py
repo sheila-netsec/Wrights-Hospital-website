@@ -10,8 +10,8 @@ from django.urls import reverse
 from django.views.decorators.http import require_GET
 
 from core.audit import record_security_event
-from core.forms import CreatePatientAccountForm, CreateStaffAccountForm
-from core.models import PatientAccount, SecurityAuditEvent
+from core.forms import AppointmentForm, CreatePatientAccountForm, CreateStaffAccountForm
+from core.models import Appointment, PatientAccount, SecurityAuditEvent
 from core.permissions import (
     STAFF_ROLES,
     has_staff_mfa_for_session,
@@ -274,3 +274,59 @@ def patient_record(request, patient_id):
 @require_GET
 def health(request):
     return JsonResponse({"status": "ok"})
+
+
+@patient_required
+def patient_appointments(request):
+    account = PatientAccount.objects.get(user=request.user)
+    form = AppointmentForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        form.instance.patient = account
+        appointment = form.save()
+        record_security_event(
+            "appointment.requested",
+            actor=request.user,
+            target_type="appointment",
+            target_id=appointment.pk,
+        )
+        messages.success(request, "Request sent. Reception will confirm it.")
+        return redirect("patient_appointments")
+    return render(
+        request,
+        "core/patient_appointments.html",
+        {"form": form, "appointments": account.appointments.all()},
+    )
+
+
+@staff_role_required("reception")
+def reception_appointments(request):
+    if request.method == "POST":
+        decisions = {
+            "confirm": Appointment.Status.CONFIRMED,
+            "decline": Appointment.Status.DECLINED,
+        }
+        status = decisions.get(request.POST.get("decision"))
+        pk = request.POST.get("appointment", "")
+        if status and pk.isdigit():
+            changed = Appointment.objects.filter(
+                pk=pk, status=Appointment.Status.REQUESTED
+            ).update(status=status)
+            if changed:
+                record_security_event(
+                    f"appointment.{status}",
+                    actor=request.user,
+                    target_type="appointment",
+                    target_id=pk,
+                )
+        return redirect("reception_appointments")
+    record_security_event(
+        "access.appointments", actor=request.user, target_type="appointment"
+    )
+    return render(
+        request,
+        "core/reception_appointments.html",
+        {
+            "appointments": Appointment.objects.select_related("patient__user")
+            .order_by("-created_at")[:100]
+        },
+    )

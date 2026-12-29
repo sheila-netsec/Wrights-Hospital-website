@@ -1,0 +1,18 @@
+{% extends "core/portal_base.html" %}
+{% block title %}My appointments · Wrights Hospital{% endblock %}
+{% block role_chip %}Patient portal{% endblock %}
+{% block content %}
+  <h1>My appointments</h1>
+  {% for message in messages %}<div class="notice">{{ message }}</div>{% endfor %}
+  <section class="card">
+    <h2>Request a visit</h2>
+    <form method="post">{% csrf_token %}{{ form.as_p }}<button class="button">Send request</button></form>
+  </section>
+  {% for a in appointments %}
+    <section class="card" style="margin-top:14px">
+      <h2>{{ a.get_service_display }}</h2>
+      <p>{{ a.time|date:"D j M Y, H:i" }} · {{ a.get_status_display }}</p>
+    </section>
+  {% empty %}<p>You have no appointments yet.</p>{% endfor %}
+  <p><a href="{% url 'patient_home' %}">Back to my account</a></p>
+{% endblock %}

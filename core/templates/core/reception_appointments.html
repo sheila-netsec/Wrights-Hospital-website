@@ -1,0 +1,20 @@
+{% extends "core/portal_base.html" %}
+{% block title %}Appointments · Wrights Hospital{% endblock %}
+{% block role_chip %}Reception · Staff{% endblock %}
+{% block content %}
+  <h1>Appointment requests</h1>
+  {% for a in appointments %}
+    <section class="card" style="margin-top:14px">
+      <h2>{{ a.patient.user.get_full_name }}</h2>
+      <p>{{ a.get_service_display }} · {{ a.time|date:"D j M Y, H:i" }} · {{ a.get_status_display }}</p>
+      {% if a.status == "requested" %}
+        <form method="post">{% csrf_token %}
+          <input type="hidden" name="appointment" value="{{ a.pk }}">
+          <button class="button" name="decision" value="confirm">Confirm</button>
+          <button class="button" name="decision" value="decline">Decline</button>
+        </form>
+      {% endif %}
+    </section>
+  {% empty %}<p>No requests yet.</p>{% endfor %}
+  <p><a href="{% url 'reception_workspace' %}">Back to reception</a></p>
+{% endblock %}

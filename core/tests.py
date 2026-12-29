@@ -3,6 +3,9 @@ import time
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlparse
 
+from datetime import timedelta
+
+from django.utils import timezone
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.core import mail
@@ -58,6 +61,7 @@ class PublicSiteTests(TestCase):
         self.assertEqual(response.status_code, 404)
 
 
+
 class PortalSecurityTests(TestCase):
     def create_staff(self, role, username=None):
         username = username or f"{role}-user"
@@ -95,6 +99,34 @@ class PortalSecurityTests(TestCase):
             identity_checked_by=checked_by,
             identity_check_method=PatientAccount.IdentityCheckMethod.IN_PERSON,
         )
+
+    def test_patient_requests_and_reception_confirms_appointment(self):
+        receptionist = self.create_staff("reception")
+        account = self.create_patient("visit-patient", receptionist)
+        other = self.create_patient("other-patient", receptionist)
+        when = (timezone.localtime() + timedelta(days=2)).strftime("%Y-%m-%dT%H:%M")
+
+        self.client.force_login(account.user)
+        url = reverse("patient_appointments")
+        self.client.post(url, {"service": "general", "time": when})
+        appointment = account.appointments.get()
+        self.assertEqual(appointment.status, "requested")
+        self.client.post(url, {"service": "general", "time": "2000-01-01T09:00"})
+        self.assertEqual(account.appointments.count(), 1)
+        self.assertEqual(
+            self.client.get(reverse("reception_appointments")).status_code, 403
+        )
+
+        self.client.force_login(other.user)
+        self.assertContains(self.client.get(url), "You have no appointments yet.")
+
+        self.sign_in_staff_session(receptionist)
+        self.client.post(
+            reverse("reception_appointments"),
+            {"appointment": appointment.pk, "decision": "confirm"},
+        )
+        appointment.refresh_from_db()
+        self.assertEqual(appointment.status, "confirmed")
 
     def sign_in_staff_session(self, user):
         self.client.force_login(user)

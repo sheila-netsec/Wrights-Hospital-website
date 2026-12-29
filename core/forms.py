@@ -2,9 +2,11 @@ from django import forms
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
+from django.utils import timezone
 
 from allauth.account.models import EmailAddress
 
+from core.models import Appointment
 from core.permissions import STAFF_ROLES
 
 
@@ -68,3 +70,20 @@ class CreatePatientAccountForm(ProvisionAccountForm):
         label="I confirm the patient's identity was checked",
         required=True,
     )
+
+
+class AppointmentForm(forms.ModelForm):
+    time = forms.DateTimeField(
+        label="Preferred date and time",
+        widget=forms.DateTimeInput(attrs={"type": "datetime-local"}),
+    )
+
+    class Meta:
+        model = Appointment
+        fields = ("service", "time")
+
+    def clean_time(self):
+        time = self.cleaned_data["time"]
+        if time <= timezone.now():
+            raise ValidationError("Choose a time in the future.")
+        return time

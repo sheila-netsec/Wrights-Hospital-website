@@ -4,7 +4,11 @@
 {% block content %}
   <h1>Welcome, {{ user.first_name }}.</h1>
   <p>Your private Wrights Hospital account.</p>
-  <div class="notice">This Phase 1 test portal contains account access only. Records, appointments, and clinical information will be added in later approved phases. Use synthetic data only.</div>
+  <section class="card" style="margin-bottom:14px">
+    <h2>Appointments</h2>
+    <p>Request a visit and check whether it is confirmed.</p>
+    <a class="button" href="{% url 'patient_appointments' %}">My appointments</a>
+  </section>
   <section class="card">
     <h2>Your account</h2>
     <dl class="meta">
